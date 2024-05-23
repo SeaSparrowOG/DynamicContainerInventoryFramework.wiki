@@ -15,6 +15,7 @@ The list of changes can have 3 fields:
 1. Add
 2. Remove
 3. Count
+
 Add is an array of forms. During distribution, one of those forms is picked at random to be added to the container.
 Remove is a single form that will be removed from the container.
 Count determines how many items will be added or removed. If it is not specified, adding adds 1 and removing removes everything.
