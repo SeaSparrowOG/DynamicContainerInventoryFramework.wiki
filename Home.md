@@ -1,0 +1,67 @@
+# Preamble
+This framework is designed to add, remove, and replace items in containers across Skyrim and beyond based on rules. This wiki exists to help you understand how to better write those rules.
+# Configs
+## General Information
+Each config file is a .json file found in `Data/SKSE/Plugins/ContainerDistributionFramework/`. These configs contain instruction sets that the plugin interprets and applies to containers. Containers can only be evaluated once every 10 in game days.
+## Configuration Rules
+Each instruction set needs at least two fields:
+1. A friendly name.
+2. A list of changes.
+Optionally, it may have conditions.
+
+The friendly name is just something used for logging and debugging, but it is required. In the future, it will be used to make container distribution a "per rule, per container" event, so try to keep it unique in its file.
+
+The list of changes can have 3 fields:
+1. Add
+2. Remove
+3. Count
+Add is an array of forms. During distribution, one of those forms is picked at random to be added to the container.
+Remove is a single form that will be removed from the container.
+Count determines how many items will be added or removed. If it is not specified, adding adds 1 and removing removes everything.
+If both Add and Remove are specified, the change is evaluated as a swap and will remove all "Remove" forms and add an equal amount of "Add" forms.
+
+## Conditions
+Conditions are the "meat and potatoes" of this framework. By combining different conditions, the possibilities of your mod expand drastically. There are 6 different conditions you can have in your config file:
+1. Locations - An array of forms that point to locations. If a form is in a location whose parent is specified here, it will be evaluated as true.
+2. Location Keywords - An array of keyword strings. Similar to Locations.
+3. Containers - An array of forms that point to specific container bases.
+4. References - An array of forms that point to specific references.
+5. Merchants - A boolean value that determines if merchant containers are valid targets.
+6. Plugins - An array of strings representing plugins (with their extension). All of those need to be enabled.
+All conditions specified must be true in order for an instruction to be valid.
+
+## Example
+```json
+{
+  "rules" : [
+    {
+      "friendlyName" : "Example",
+      "conditions" : {
+        "locations" : [ 
+           "0x802|CoolMod.esp" 
+        ],
+        "locationKeywords" : [ 
+          "SomeLocationKeyword" 
+        ],
+        "merchants" : false,
+        "plugins" : [ 
+          "mod1.esp", 
+          "mod2.esl" 
+        ],
+        "containers" : [ 
+          "0x801|CoolMod.esp" 
+        ]
+      },
+      "changes" : [ 
+        {
+          "remove" : "0x800|CoolMod.esp",
+          "add" : [ 
+            "0xFORMID|CoolMod.esp" 
+          ],
+          "count" : 0
+        }
+      ]
+    }
+  ]
+}
+```
