@@ -25,13 +25,12 @@ If both Add and Remove are specified, the change is evaluated as a swap and will
 Remove by keyword is special. It completely overwrites "remove", so don't use them together. This will remove all instances of items with the specified keyword string. For example, if you specify "VendorItemFoodRaw" and a container has 2 potatoes and 3 carrots, all 5 will be removed. In case you pair it with an "add" rule, 5 instances of the form to be added will be added.
 
 ## Conditions
-Conditions are the "meat and potatoes" of this framework. By combining different conditions, the possibilities of your mod expand drastically. There are 6 different conditions you can have in your config file:
-1. Locations - An array of forms that point to locations. If a form is in a location whose parent is specified here, it will be evaluated as true.
+Conditions are the "meat and potatoes" of this framework. By combining different conditions, the possibilities of your mod expand drastically. There are 5 different conditions you can have in your config file:
+1. Locations - An array of forms that point to locations. If a form is in a location whose parent is specified here, it will be evaluated as true. Additionally, if a reference does NOT have a parent location but is near a marker with a parent location (think the cart with the chest by Lund's Hut), that reference will use the marker's location as its own. The maximum distance is defined in the INI file.
 2. Location Keywords - An array of keyword strings. Similar to Locations.
 3. Containers - An array of forms that point to specific container bases.
 4. References - An array of forms that point to specific references.
-5. Merchants - A boolean value that determines if merchant containers are valid targets.
-6. Plugins - An array of strings representing plugins (with their extension). All of those need to be enabled.
+5. Plugins - An array of strings representing plugins (with their extension). All of those need to be enabled.
 All conditions specified must be true in order for an instruction to be valid.
 
 ## Example
@@ -47,7 +46,6 @@ All conditions specified must be true in order for an instruction to be valid.
         "locationKeywords" : [ 
           "SomeLocationKeyword" 
         ],
-        "merchants" : false,
         "plugins" : [ 
           "mod1.esp", 
           "mod2.esl" 
