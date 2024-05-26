@@ -15,14 +15,14 @@ The list of changes can have 4 fields:
 1. Add
 2. Remove
 3. Count
-4. Remove By Keyword
+4. Remove By Keywords
 
 Add is an array of forms. During distribution, one of those forms is picked at random to be added to the container.
 Remove is a single form that will be removed from the container.
 Count determines how many items will be added or removed. If it is not specified, adding adds 1 and removing removes everything.
 If both Add and Remove are specified, the change is evaluated as a swap and will remove all "Remove" forms and add an equal amount of "Add" forms.
 
-Remove by keyword is special. It completely overwrites "remove", so don't use them together. This will remove all instances of items with the specified keyword string. For example, if you specify "VendorItemFoodRaw" and a container has 2 potatoes and 3 carrots, all 5 will be removed. In case you pair it with an "add" rule, 5 instances of the form to be added will be added.
+Remove by keywords is special. It completely overwrites "remove", so don't use them together. This will remove all instances of items with the specified keywords string. For example, if you specify "VendorItemFoodRaw" and a container has 2 potatoes and 3 carrots, all 5 will be removed. In case you pair it with an "add" rule, 5 instances of the form to be added will be added. Consecutive keywords will restrict what items can be removed ("WeapMaterialIron" will remove all iron weapons, but if you add "WeapTypeSword" only iron swords will be removed).
 
 ## Conditions
 Conditions are the "meat and potatoes" of this framework. By combining different conditions, the possibilities of your mod expand drastically. There are 5 different conditions you can have in your config file:
@@ -57,7 +57,9 @@ All conditions specified must be true in order for an instruction to be valid.
       "changes" : [ 
         {
           "remove" : "0x800|CoolMod.esp",
-          "removeByKeyword" : "SomeCoolKeyword",
+          "removeByKeywords" : [
+            "SomeCoolKeyword"
+          ],
           "add" : [ 
             "0xFORMID|CoolMod.esp" 
           ],
