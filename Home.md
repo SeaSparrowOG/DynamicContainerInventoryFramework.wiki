@@ -218,3 +218,35 @@ Currently, there are 8 different types of conditions you can have:
   ]
 }
 ```
+## Special Flags and Condition Inversions
+Conditions can be *inverted* to give the opposite result. To do this, prefix the specific condition with an exclamation point, so "!references" instead of "references" and "!worldspaces" instead of "worldspaces".
+
+Additionally, there are 5 special conditions:
+- "plugins" specified certain plugins that must be active.
+- "bypassUnsafeContainers" allows you to distribute to containers that are considered "safe" - in areas that don't reset or containers that are not flagged as "respawn".
+- "allowVendors" allows you to distribute to vendor containers. Note that vendors are a bit special - they don't sell things JUST from their merchant container (things in the shop or in other containers owned by them may be sold).
+- "onlyVendors" specifically only distributes to merchants. If a container is not a merchant container, it will be ignored.
+- "randomAdd" emulates the old way that the mod worked. Instead of adding <count> of each item in the "add" field, it adds <count> random items from the "add" field.
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to THIS dwemer dresser in Whiterun, if and only if CoolMod.esp is active.",
+      "conditions": {
+        "containers": [ "0x1EDDD|Skyrim.esm" ],
+        "plugins": [ "CoolMod.esp" ],
+        "onlyVendors": true,
+        "allowVendors": true,
+        "randomAdd": true,
+        "bypassUnsafeContainers": true
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
