@@ -2,78 +2,108 @@
 This framework is designed to add, remove, and replace items in containers across Skyrim and beyond based on rules. This wiki exists to help you understand how to better write those rules.
 # Configs
 ## General Information
-Each config file is a .json file found in `Data/SKSE/Plugins/ContainerDistributionFramework/`. These configs contain instruction sets that the plugin interprets and applies to containers. Containers can only be evaluated once every 10 in game days.
+Each config file is a .json file found in `Data/SKSE/Plugins/ContainerDistributionFramework/`. These configs contain instruction sets that the plugin interprets and applies to containers.
 ## Configuration Rules
-Each instruction set needs at least two fields:
-1. A friendly name.
-2. A list of changes.
-Optionally, it may have conditions.
+Configuration Rules, henceforth "Rules" are instructions that tell the plugin what the instructions it should follow are. There are 5 types of rules - Add, Remove, Remove By Keywords, Replace, Replace By Keywords. 
 
-The friendly name is just something used for logging and debugging, but it is required. In the future, it will be used to make container distribution a "per rule, per container" event, so try to keep it unique in its file.
+Add rules add either 1 of, or a specified number of items to a container.
+Remove rules remove either all, or a specified number of items from a container.
+Remove By Keywords rules remove all items from a container that have a keyword.
+Replace rules will remove all specified items from a container, then add the same number of specified items to it.
+Replace By Keywords rules remove all items from a container that have a keyword, and replace them with specified items.
 
-The list of changes can have 4 fields:
-1. Add
-2. Remove
-3. Count
-4. Remove By Keywords
+Rules also NEED to have a friendly name. Friendly names are just what the rule is called, and are used for error logging.
 
-Add is an array of forms. During distribution, one of those forms is picked at random to be added to the container.
-Remove is a single form that will be removed from the container.
-Count determines how many items will be added or removed. If it is not specified, adding adds 1 and removing removes everything.
-If both Add and Remove are specified, the change is evaluated as a swap and will remove all "Remove" forms and add an equal amount of "Add" forms.
-
-Remove by keywords is special. It completely overwrites "remove", so don't use them together. This will remove all instances of items with the specified keywords string. For example, if you specify "VendorItemFoodRaw" and a container has 2 potatoes and 3 carrots, all 5 will be removed. In case you pair it with an "add" rule, 5 instances of the form to be added will be added. Consecutive keywords will restrict what items can be removed ("WeapMaterialIron" will remove all iron weapons, but if you add "WeapTypeSword" only iron swords will be removed).
-
-## Conditions
-Conditions are the "meat and potatoes" of this framework. By combining different conditions, the possibilities of your mod expand drastically. There are 7 different conditions you can have in your config file:
-1. Locations - An array of forms that point to locations. If a form is in a location whose parent is specified here, it will be evaluated as true. Additionally, if a reference does NOT have a parent location but is near a marker with a parent location (think the cart with the chest by Lund's Hut), that reference will use the marker's location as its own. The maximum distance is defined in the INI file.
-2. Location Keywords - An array of keyword strings. Similar to Locations.
-3. Containers - An array of forms that point to specific container bases.
-4. References - An array of forms that point to specific references.
-5. Plugins - An array of strings representing plugins (with their extension). All of those need to be enabled.
-6. Worldspaces - An array of formatted strings that point to specific worldspaces. Child worldpsaces are ignored for this.
-7. Bypass unsafe containers -  A boolean value that allows you to distribute to containers that do not reset.
-
-All conditions specified must be true in order for an instruction to be valid.
-
-## Example
+Here is a basic example of a configuration rule:
 ```json
 {
-  "rules" : [
+  "rules": [
     {
-      "friendlyName" : "Example",
-      "conditions" : {
-        "locations" : [ 
-           "0x802|CoolMod.esp" 
-        ],
-        "worldspaces" : [ 
-           "0x899|CoolMod.esp" 
-        ],
-        "locationKeywords" : [ 
-          "SomeLocationKeyword" 
-        ],
-        "plugins" : [ 
-          "mod1.esp", 
-          "mod2.esl" 
-        ],
-        "containers" : [ 
-          "0x801|CoolMod.esp" 
-        ],
-        "bypassUnsafeContainers" : false
-      },
-      "changes" : [ 
+      "friendlyName": "Adds 10 gold to EVERY container, and 382 lockpicks and Giants' Toes",
+      "changes": [
         {
-          "remove" : "0x800|CoolMod.esp",
-          "removeByKeywords" : [
-            "SomeCoolKeyword"
-          ],
-          "add" : [ 
-            "0xFORMID|CoolMod.esp" 
-          ],
-          "count" : 0
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        },
+        {
+          "add": [ "0xA|Skyrim.esm", "0x3AD64|Skyrim.esm" ],
+          "count": 382 
         }
       ]
     }
   ]
 }
 ```
+Noticed the "changes" field? That's where the rule itself goes. "Changes" can have 4 subfields, 2 of which you've just seen. Those are:
+- "add"
+- "remove"
+- "removeByKeywords"
+- "count"
+Depending on how they are combined, you can create different rule types.
+- Just "add": Creates an Add rule. If "count" isn't specified, Add rules add a single copy of each item specified.
+- Just "remove": Creates a Remove rule. If there isn't a "count" field, Remove rules remove all of the specified item from the container.
+- Just "removeByKeywords": Creates a Remove By Keywords rule. Remove By Keywords rules ignore the "count" field.
+- "add" and "remove": Creates a Replace rule. Replace rules ignore the "count" field. 
+- "add" and "removeByKeywords": Creates a Replace By Keywords rule. Replace By Keywords rules ignore the "count" field.
+Here are examples of all rules, except Add:
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Remove By Keyword: Removes all raw food from all containers.",
+      "changes": [
+        {
+          "removeByKeywords": [ "FoodRaw" ]
+        }
+      ]
+    },
+    {
+      "friendlyName": "Remove: Removes all raw Mead with Juniper Berries from all containers.",
+      "changes": [
+        {
+          "remove": "0x107A8A|Skyrim.esm"
+        }
+      ]
+    },
+    {
+      "friendlyName": "Replace: Replaces all iron ingots with an equal number of gold ingots.",
+      "changes": [
+        {
+          "remove": "0x5ACE4|Skyrim.esm",
+          "add": [ "0x5AD9E|Skyrim.esm" ]
+        }
+      ]
+    },
+  ]
+}
+```
+## Conditions
+Conditions are the "meat and potatoes" of the framework. Instead of universally targeting all containers, or specific container base forms at startup, CDF targets references. This means that different rules can apply to different references of a single base form, similar to creating Quest Aliases in the CK (only with more control and freedom).
+
+Currently, there are 8 different types of conditions you can have:
+- Actor Value Condition: The player's Actor Value must be equal to, or higher than the specified number. Multiple AVs may be specified, and all must match. Example:
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to EVERY container, if the player has 50 Conjuration and 90 Sorcery (from the Constellations mod)",
+      "conditions": {
+        "playerSkills": [ "Conjuration|50.0", "Sorcery|90.0" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
+- Container Base Form Condition: The reference's base form (container) must be one of the specified forms.
+- Global Condition: One of the given Global Variables must be equal to, or higher than, the specified number.
+- Location Condition: The reference must be in one of the specified locations. If the reference is NOT in a location, but is near one, the nearest Location is used.
+- Location Keyword Condition: The reference must be in a Location with one of the specified Keywords. Similar to Location Conditions, this will try to find the nearest Location if the reference does not have a Location specified.
+- Reference Condition: The container reference must be one of the specified references.
+- Quest Condition: Complex condition. The given quest must match it. More information given below.
+- Worldspace Condition: The reference must be in one of the specified worldspaces, or one of the specified worldspaces must be a parent location of the reference's worldspace.
