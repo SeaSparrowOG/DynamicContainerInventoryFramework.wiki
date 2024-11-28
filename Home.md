@@ -101,9 +101,120 @@ Currently, there are 8 different types of conditions you can have:
 }
 ```
 - Container Base Form Condition: The reference's base form (container) must be one of the specified forms.
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to EVERY dwemer dresser.",
+      "conditions": {
+        "containers": [ "0x1EDDD|Skyrim.esm" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
 - Global Condition: One of the given Global Variables must be equal to, or higher than, the specified number.
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to EVERY dwemer dresser, if the global DragonsKilled is 10 or higher.",
+      "conditions": {
+        "containers": [ "0x1EDDD|Skyrim.esm" ],
+        "globals": [ "DragonsKilled|10.0" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
 - Location Condition: The reference must be in one of the specified locations. If the reference is NOT in a location, but is near one, the nearest Location is used.
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to EVERY dwemer dresser, if the global DragonsKilled is 10 or higher, and only in Markarth or Solitude.",
+      "conditions": {
+        "containers": [ "0x1EDDD|Skyrim.esm" ],
+        "globals": [ "DragonsKilled|10.0" ],
+        "locations": [ "0x18A59|Skyrim.esm", "0x18A5A|Skyrim.esm" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
 - Location Keyword Condition: The reference must be in a Location with one of the specified Keywords. Similar to Location Conditions, this will try to find the nearest Location if the reference does not have a Location specified.
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to EVERY dwemer dresser in dwemer dungeons.",
+      "conditions": {
+        "containers": [ "0x1EDDD|Skyrim.esm" ],
+        "locationKeywords": [ "LocTypeDwarvenAutomatons" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
 - Reference Condition: The container reference must be one of the specified references.
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to THIS dwemer dresser in Calcelmo's tower, and no other.",
+      "conditions": {
+        "references": [ "0xD7EB1|Skyrim.esm" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
 - Quest Condition: Complex condition. The given quest must match it. More information given below.
 - Worldspace Condition: The reference must be in one of the specified worldspaces, or one of the specified worldspaces must be a parent location of the reference's worldspace.
+```json
+{
+  "rules": [
+    {
+      "friendlyName": "Adds 10 gold to THIS dwemer dresser in Whiterun.",
+      "conditions": {
+        "containers": [ "0x1EDDD|Skyrim.esm" ],
+        "worldspaces": [ "WhiterunWorld" ]
+      }
+      "changes": [
+        {
+          "add": [ "0xF|Skyrim.esm" ],
+          "count": 10
+        }
+      ]
+    }
+  ]
+}
+```
